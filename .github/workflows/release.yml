@@ -1,0 +1,68 @@
+# Builds the Windows installer on GitHub's own machines and publishes it as a release.
+# Runs when a version tag (v1.2.3) is pushed, or by hand (Actions → Release → Run workflow, giving the tag).
+# The release is published by the GitHub Actions bot.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag to build and publish, e.g. v0.7.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONIOENCODING: utf-8
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /? | Select-Object -First 1
+
+      - name: Build (export, PyInstaller, release scan, installer)
+        run: uv run python pz_build/build.py
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = $env:TAG.TrimStart("v")
+          $setup = "build/installer/PressureZero-Setup-$v.exe"
+          $src = "build/release/PressureZero-$v-source.zip"
+          if (-not (Test-Path $setup) -or -not (Test-Path $src)) { throw "build output missing" }
+          $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $notes = @"
+          **Pressure Zero $v** — study your own manuals: search them, read them beside the original pages, and ask an AI
+          questions answered only from your documents, with every reference opening the page.
+
+          **Download:** ``PressureZero-Setup-$v.exe`` (Windows 10/11, 64-bit). Installs for your user only — no admin rights.
+
+          ⚠ **A study aid, not an operational document.** Always use your company's current, approved documents.
+
+          - The installer is not code-signed: Windows may say "unknown publisher" → *More info* → *Run anyway*.
+          - AI answers are optional (search is free). Tested with a real key: Claude only; ChatGPT, Gemini and Grok are
+            built to the providers' published interfaces and tested against simulations.
+          - Your documents stay on your computer; see README.txt for exactly what is sent to the AI provider you choose.
+
+          SHA-256 of the installer: ``$sha``
+
+          Built by GitHub Actions from tag ``$env:TAG`` · source included (``PressureZero-$v-source.zip``) · licence: GNU AGPL v3 or later.
+          "@
+          $notes | Out-File -Encoding utf8 notes.md
+          gh release create $env:TAG $setup $src --title "Pressure Zero $v" --notes-file notes.md --verify-tag
