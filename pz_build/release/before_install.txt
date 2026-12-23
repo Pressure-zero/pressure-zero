@@ -1,0 +1,11 @@
+Pressure Zero — study your own manuals.
+
+A STUDY AID — NOT AN OPERATIONAL DOCUMENT.
+Pressure Zero helps you learn and look things up. It can be wrong. Always use your company's current, approved
+documents in operation.
+
+Your documents stay on this computer. Only when you ask an AI a question are that question and the passages needed
+to answer it sent to the AI provider you choose.
+
+Pressure Zero is free software under the GNU Affero General Public License v3 (or later); its full source code is
+installed with it. Copyright (C) 2026 The Pressure Zero Authors.

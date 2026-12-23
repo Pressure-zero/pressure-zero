@@ -1,0 +1,6 @@
+# build output and downloaded models (see pz_build/build.py)
+build/
+models/
+.venv/
+__pycache__/
+*.pyc

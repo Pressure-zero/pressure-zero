@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="pz-token" content="{{TOKEN}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PAGE_TITLE}}</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div class="brand">{{BRAND}} <span class="sub">{{BRAND_SUB}}</span></div>
+  <nav>
+    <button class="tab active" data-tab="ask">Ask</button>
+    <button class="tab" data-tab="library">Library</button>
+    <button class="tab" data-tab="history">History</button>
+    <button class="tab" data-tab="docs">Documents</button>
+  </nav>
+  <label class="ac">Aircraft
+    <select id="aircraft"><option value="">Whole fleet</option></select>
+  </label>
+  <span id="acinfo" class="acinfo"></span>
+  <span id="health" class="health"></span>
+  <button id="budget" class="budget small"></button>
+  <button id="settings" class="budget small" title="AI providers and API keys">⚙</button>
+</header>
+
+<main>
+  <section id="left">
+    <!-- ASK -->
+    <div id="ask" class="pane active">
+      <div id="thread">
+        <div class="hint">
+          Ask anything about the manuals. Answers come <b>only</b> from the indexed manuals; every reference is a link —
+          click it to open the original page with the passage highlighted.
+          <div class="examples">
+            {{EXAMPLES}}
+          </div>
+        </div>
+      </div>
+      <form id="askform">
+        <button type="button" id="mic" title="Speak your question">🎤</button>
+        <textarea id="q" rows="2" placeholder="Ask about the manuals…  (Enter to send, Shift+Enter for a new line)"></textarea>
+        <div class="askbtns">
+          <button type="submit" id="send">Ask</button>
+          <label class="small"><input type="checkbox" id="speak"> Read aloud</label>
+          <button type="button" id="stopread" class="small" hidden title="Stop reading (Esc)">⏹ Stop reading</button>
+          <select id="model" class="small" title="Which AI model answers">
+            <option value="search">Search only (free)</option>
+          </select>
+          <select id="effort" class="small" title="How hard Claude thinks (cost/time)">
+            <option value="low" selected>Quick</option><option value="medium">Normal</option><option value="high">Thorough</option>
+          </select>
+          <button type="button" id="newchat" class="small">New chat</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div id="docs" class="pane">
+      <div class="docbar">
+        <label id="docadd" class="addbtn" hidden>＋ Add PDFs<input type="file" id="docfile" accept=".pdf,application/pdf" multiple hidden></label>
+        <span id="docnote" class="dim small"></span>
+      </div>
+      <div class="docbody">
+        <div id="folderbanner"></div>
+        <div id="reindex"></div>
+        <div id="dropzone" class="dropzone" hidden>Drop PDF files here — or use <b>＋ Add PDFs</b>.<br>
+          <span class="small">Each one is read, split into sections and indexed on this computer. Nothing is uploaded anywhere.</span></div>
+        <div id="uploads"></div>
+        <div id="joblist"></div>
+        <div id="doclist"></div>
+        <div id="datafolder" class="datafolder"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="history" class="pane">
+      <div class="libbar"><input id="hq" type="search" placeholder="Filter past questions…"></div>
+      <div class="libbody">
+        <div id="hlist" class="hlist"></div>
+        <div id="hview" class="hview"></div>
+      </div>
+    </div>
+
+    <!-- LIBRARY -->
+    <div id="library" class="pane">
+      <div class="libbar">
+        <select id="manual"></select>
+        <input id="libq" type="search" placeholder="Search (no AI, instant)…">
+      </div>
+      <div class="libbody">
+        <div id="toc"></div>
+        <div id="sectext"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="splitter" title="Drag to resize"></div>
+
+  <!-- PDF VIEWER -->
+  <section id="viewer">
+    <div class="vbar">
+      <div id="vlabel" class="vlabel">No page open — click a reference or a section.</div>
+      <div class="vctl">
+        <button id="prev" title="Previous page">◀</button>
+        <input id="pageno" type="number" min="1"><span id="pagecount"></span>
+        <button id="next" title="Next page">▶</button>
+        <button id="zout" title="Zoom out">−</button><button id="zin" title="Zoom in">+</button>
+        <button id="backref" title="Back to the cited page">⟲</button>
+      </div>
+    </div>
+    <div id="vmeta" class="vmeta"></div>
+    <div id="vscroll"><div id="vpage"><img id="vimg" alt=""><div id="vhl"></div></div></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+<dialog id="dlg"><div class="dh"></div><div class="db"></div><div class="df"></div></dialog>
+</body>
+</html>
